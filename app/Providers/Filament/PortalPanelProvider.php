@@ -2,7 +2,12 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Portal\Auth\Register;
+use App\Http\Middleware\EnsureMandatoryFormsSubmitted;
+use App\Http\Middleware\EnsureOnboardingComplete;
 use App\Models\Brand;
+use App\Services\Theme\MaterialThemeRenderer;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -30,7 +35,7 @@ class PortalPanelProvider extends PanelProvider
             ->path('portal')
             ->authGuard('portal')
             ->login()
-            ->registration(\App\Filament\Portal\Auth\Register::class)
+            ->registration(Register::class)
             ->darkMode()
             ->maxContentWidth(Width::Full)
             ->colors([
@@ -59,9 +64,15 @@ class PortalPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-                \App\Http\Middleware\EnsureOnboardingComplete::class,
-                \App\Http\Middleware\EnsureMandatoryFormsSubmitted::class,
+                EnsureOnboardingComplete::class,
+                EnsureMandatoryFormsSubmitted::class,
             ])
+            ->viteTheme('resources/css/filament/portal/theme.css')
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn () => app(MaterialThemeRenderer::class)
+                    ->render(Filament::getTenant() instanceof Brand ? Filament::getTenant() : null),
+            )
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn () => view('filament.portal.partials.locale-switcher'),

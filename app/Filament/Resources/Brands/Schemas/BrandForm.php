@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Brands\Schemas;
 
+use App\Models\Brand;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -36,7 +38,7 @@ class BrandForm
                             ->maxLength(64)
                             ->alphaDash()
                             ->live(onBlur: true)
-                            ->disabled(fn (?\App\Models\Brand $record) => $record !== null)
+                            ->disabled(fn (?Brand $record) => $record !== null)
                             ->unique(ignoreRecord: true),
                         TextInput::make('name')
                             ->required()
@@ -58,6 +60,17 @@ class BrandForm
                             ->default(['en'])
                             ->required()
                             ->native(false),
+                    ]),
+                Section::make('Theme')
+                    ->description('Material Design 3 seed colour — drives the tonal palette across both panels.')
+                    ->columnSpanFull()
+                    ->schema([
+                        ColorPicker::make('theme_color')
+                            ->label('Brand colour')
+                            ->default('#6750A4')
+                            ->required()
+                            ->helperText('Hex value used as the M3 source colour. Defaults to the M3 baseline purple.')
+                            ->rule('regex:/^#[0-9a-fA-F]{6}$/'),
                     ]),
                 Section::make('Settings')
                     ->columnSpanFull()

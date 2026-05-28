@@ -20,8 +20,17 @@ class Brand extends Model
         'default_locale',
         'enabled_locales_json',
         'settings_json',
+        'theme_color',
         'is_active',
     ];
+
+    /** Validated Material 3 seed color (falls back to the M3 baseline purple). */
+    public function themeColor(): string
+    {
+        $value = (string) ($this->theme_color ?? '');
+
+        return preg_match('/^#[0-9a-f]{6}$/i', $value) === 1 ? $value : '#6750A4';
+    }
 
     protected function casts(): array
     {
