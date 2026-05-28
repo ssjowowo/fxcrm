@@ -1,0 +1,11 @@
+env:
+  APP_ENV: staging
+
+ingress:
+  host: crm-staging.example.com
+
+roles:
+  web:
+    replicas: 1
+  worker-default:
+    replicas: 1

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: forex-crm-web
+  labels:
+    {{- include "forex-crm.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
+  selector:
+    {{- include "forex-crm.selectorLabels" (dict "Release" .Release "role" "web") | nindent 4 }}

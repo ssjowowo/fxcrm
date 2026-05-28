@@ -1,0 +1,66 @@
+image:
+  repository: ghcr.io/your-org/forex-crm
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+env:
+  APP_ENV: production
+  LOG_CHANNEL: json
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: redis
+  SESSION_DRIVER: redis
+
+# Per-role deployments. The same image runs everywhere; CONTAINER_ROLE selects
+# the entrypoint branch.
+roles:
+  web:
+    replicas: 2
+    resources:
+      requests: { cpu: "200m", memory: "512Mi" }
+      limits:   { cpu: "1",    memory: "1Gi"   }
+  webhooks:
+    replicas: 1
+    resources:
+      requests: { cpu: "100m", memory: "256Mi" }
+      limits:   { cpu: "500m", memory: "512Mi" }
+  scheduler:
+    replicas: 1
+    resources:
+      requests: { cpu: "100m", memory: "256Mi" }
+      limits:   { cpu: "500m", memory: "512Mi" }
+  worker-default:
+    replicas: 2
+  worker-notifications:
+    replicas: 2
+  worker-analytics:
+    replicas: 1
+  worker-trading:
+    replicas: 1
+  worker-commissions:
+    replicas: 1
+  worker-marketing:
+    replicas: 1
+  worker-heavy:
+    replicas: 1
+    resources:
+      requests: { cpu: "200m", memory: "512Mi" }
+      limits:   { cpu: "1",    memory: "1Gi"   }
+  worker-webhooks:
+    replicas: 1
+
+ingress:
+  enabled: true
+  host: crm.example.com
+  className: nginx
+  tls:
+    enabled: true
+    secretName: crm-tls
+
+secrets:
+  externalSecretStore: ""
+
+probes:
+  liveness:
+    path: /health/live
+  readiness:
+    path: /health/ready

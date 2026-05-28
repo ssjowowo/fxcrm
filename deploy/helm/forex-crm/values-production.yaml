@@ -1,0 +1,17 @@
+env:
+  APP_ENV: production
+
+ingress:
+  host: crm.example.com
+
+roles:
+  web:
+    replicas: 4
+  webhooks:
+    replicas: 2
+  worker-default:
+    replicas: 4
+  worker-notifications:
+    replicas: 3
+  worker-trading:
+    replicas: 2

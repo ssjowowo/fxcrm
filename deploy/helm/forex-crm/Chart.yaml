@@ -1,0 +1,6 @@
+apiVersion: v2
+name: forex-crm
+description: Forex Broker CRM monolith — single image, deployed per container role.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

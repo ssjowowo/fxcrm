@@ -1,0 +1,54 @@
+{{- range $role, $config := .Values.roles }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forex-crm-{{ $role }}
+  labels:
+    {{- include "forex-crm.labels" $ | nindent 4 }}
+    app.kubernetes.io/role: {{ $role }}
+spec:
+  replicas: {{ $config.replicas | default 1 }}
+  selector:
+    matchLabels:
+      {{- include "forex-crm.selectorLabels" (dict "Release" $.Release "role" $role) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "forex-crm.selectorLabels" (dict "Release" $.Release "role" $role) | nindent 8 }}
+    spec:
+      containers:
+        - name: app
+          image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          env:
+            - name: CONTAINER_ROLE
+              value: {{ $role | quote }}
+            {{- range $key, $value := $.Values.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+          envFrom:
+            - secretRef:
+                name: forex-crm-secrets
+          {{- if eq $role "web" }}
+          ports:
+            - containerPort: 80
+          livenessProbe:
+            httpGet:
+              path: {{ $.Values.probes.liveness.path }}
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: {{ $.Values.probes.readiness.path }}
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          {{- end }}
+          {{- if $config.resources }}
+          resources:
+            {{- toYaml $config.resources | nindent 12 }}
+          {{- end }}
+{{- end }}
